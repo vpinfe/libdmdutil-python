@@ -34,8 +34,9 @@ jobs:
             platform: macos
             arch: arm64
             wrapper_lib: libdmdutil_python_bridge.dylib
+          # libdmdutil builds with Visual Studio 2026 from 0.15.0, as its own CI does.
           - name: Windows x64
-            os: windows-2022
+            os: windows-2025-vs2026
             platform: win
             arch: x64
             wrapper_lib: libdmdutil_python_bridge.dll
@@ -64,8 +65,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          /c/msys64/usr/bin/bash.exe -l -c "pacman -S --noconfirm --needed make diffutils cmake"
+          # libdmdutil builds libusb from source under UCRT64 with autotools (from 0.15.0).
+          /c/msys64/usr/bin/bash.exe -l -c "pacman -S --noconfirm --needed make diffutils cmake autoconf automake libtool"
           /c/msys64/usr/bin/bash.exe -l -c "pacman -S --noconfirm --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-libwinpthread mingw-w64-x86_64-cmake"
+          /c/msys64/usr/bin/bash.exe -l -c "pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libwinpthread mingw-w64-ucrt-x86_64-cmake"
 
       - name: Fetch latest libdmdutil release
         shell: bash
